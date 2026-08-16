@@ -111,17 +111,77 @@
   .note { color: var(--muted); font-size: 14.5px; margin: 0; max-width: 74ch; }
   .sorthint { color: var(--faint); }
 
-  .chartbox {
+  .filterbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 14px 18px;
+    padding: 14px 16px;
     background: var(--card);
     border: 1px solid var(--line);
-    padding: 18px 14px 10px;
-    overflow-x: auto;
+    border-bottom: 0;
   }
-  .chartbox svg { display: block; min-width: 620px; width: 100%; height: auto; }
+  .filterbar:empty { display: none; }
+  .filter { display: flex; flex-direction: column; gap: 4px; }
+  .filter label {
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--faint);
+    font-weight: 600;
+  }
+  .filter select {
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 6px 9px;
+    min-width: 116px;
+    cursor: pointer;
+  }
+  .filter select:focus-visible { outline: 2px solid var(--river); outline-offset: -1px; }
+  .filtercount {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    padding-bottom: 7px;
+  }
+  .resetbtn {
+    font: inherit;
+    font-size: 13px;
+    color: var(--river);
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 0 0 1px;
+    cursor: pointer;
+  }
+  .resetbtn:hover { border-bottom-color: var(--river); }
+  .resetbtn[hidden] { display: none; }
 
-  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); }
-  .key { display: inline-flex; align-items: center; gap: 7px; }
-  .swatch { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  tfoot td {
+    padding: 11px 14px;
+    border-top: 1px solid var(--line);
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  tfoot tr:first-child td { border-top: 2px solid var(--line); }
+  tfoot .statlabel {
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--faint);
+  }
+  tfoot .num { color: var(--ink); font-weight: 600; font-size: 14.5px; }
+  .empty-msg { padding: 22px 16px; color: var(--muted); font-size: 14.5px; }
+  .empty-msg[hidden] { display: none; }
 
   .tablebox { overflow-x: auto; border: 1px solid var(--line); background: var(--card); }
   table { border-collapse: collapse; width: 100%; min-width: 790px; font-size: 14.5px; }
@@ -199,23 +259,6 @@
     outline-offset: -2px;
   }
 
-  .findings {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(228px, 1fr));
-    gap: 1px;
-    background: var(--line);
-    border: 1px solid var(--line);
-  }
-  .finding { background: var(--card); padding: 18px 20px; display: flex; flex-direction: column; gap: 5px; }
-  .finding .val {
-    font-family: ui-monospace, "SF Mono", Menlo, monospace;
-    font-size: 26px;
-    font-variant-numeric: tabular-nums;
-    color: var(--river);
-  }
-  .finding .lab { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
-  .finding .sub { font-size: 13.5px; color: var(--muted); }
-
   ul.prose { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; color: var(--muted); font-size: 15px; max-width: 74ch; }
   ul.prose strong { color: var(--ink); font-weight: 600; }
   footer { color: var(--faint); font-size: 13px; border-top: 1px solid var(--line); padding-top: 18px; max-width: 74ch; }
@@ -232,115 +275,11 @@
   </header>
 
   <section>
-    <h2>Where the sales land</h2>
-    <p class="note">Every recorded sale below, plotted by price and grouped by the cabin's position relative to the river as described in its own listing copy.</p>
-    <div class="chartbox">
-      <svg viewBox="0 0 1000 226" role="img" aria-label="Strip plot of 25 closed Forest Service cabin sales by price, grouped by position relative to the river. Riverfront sales span $95,000 to $480,000; river-view sales span $138,500 to $215,000; off-river sales span $75,000 to $300,000.">
-        <g stroke="var(--hair)" stroke-width="1">
-          <line x1="60" y1="18" x2="60" y2="188"></line>
-          <line x1="236" y1="18" x2="236" y2="188"></line>
-          <line x1="412" y1="18" x2="412" y2="188"></line>
-          <line x1="588" y1="18" x2="588" y2="188"></line>
-          <line x1="764" y1="18" x2="764" y2="188"></line>
-          <line x1="940" y1="18" x2="940" y2="188"></line>
-        </g>
-
-        <g font-family="system-ui, sans-serif" font-size="11" fill="var(--faint)" font-weight="600" letter-spacing="0.08em">
-          <text x="6" y="56">RIVERFRONT</text>
-          <text x="6" y="106">RIVER VIEW</text>
-          <text x="6" y="156">OFF RIVER</text>
-        </g>
-
-        <g fill="var(--river)" fill-opacity="0.8">
-          <circle cx="227" cy="52" r="7"><title>34 Milestone Tract Cabin 2 — $95,000 — Sep 2025</title></circle>
-          <circle cx="375" cy="52" r="7"><title>15132 Milestone Rd #14 — $179,000 — May 2025</title></circle>
-          <circle cx="390" cy="52" r="7"><title>6106 41 Mile Stone Rd #6 — $187,500 — Sep 2025</title></circle>
-          <circle cx="435" cy="52" r="7"><title>39 Milestone #42 — $213,000 — Sep 2023</title></circle>
-          <circle cx="456" cy="52" r="7"><title>13868 33 Mile Stone Ln #9 — $225,000 — Sep 2017</title></circle>
-          <circle cx="463" cy="52" r="7"><title>14800 35 Mile Stone Rd #6 — $229,000 — Aug 2023</title></circle>
-          <circle cx="500" cy="52" r="7"><title>34 Milestone Rd #23 — $250,000 — Nov 2025</title></circle>
-          <circle cx="526" cy="52" r="7"><title>15050 36 Mile Stone Rd #5 — $265,000 — Oct 2022</title></circle>
-          <circle cx="530" cy="52" r="7"><title>13816 33 Mile Stone Ln #2 — $267,000 — Jun 2019</title></circle>
-          <circle cx="575" cy="52" r="7"><title>12 Riverside #12 — $292,500 — Nov 2024</title></circle>
-          <circle cx="623" cy="52" r="7"><title>13878 Riverside Dr — $320,000 — Jun 2022</title></circle>
-          <circle cx="676" cy="52" r="7"><title>18 33 Mile Stone Ln — $350,000 — Jun 2026</title></circle>
-          <circle cx="773" cy="52" r="7"><title>15048 36 Mile Stone Rd #8 — $405,000 — Jun 2022</title></circle>
-          <circle cx="905" cy="52" r="7"><title>13884 Riverside Dr #13 — $480,000 — Aug 2025</title></circle>
-        </g>
-
-        <g fill="var(--view)" fill-opacity="0.8">
-          <circle cx="304" cy="102" r="7"><title>15209 36 Mile Stone Rd #24 — $138,500 — Oct 2023</title></circle>
-          <circle cx="368" cy="102" r="7"><title>38 Sayles Flat — $175,000 — Aug 2026</title></circle>
-          <circle cx="377" cy="102" r="7"><title>36 Milestone Ln #13 — $180,000 — Jul 2026</title></circle>
-          <circle cx="386" cy="102" r="7"><title>29 39 Mile Stone — $185,000 — Aug 2024</title></circle>
-          <circle cx="410" cy="102" r="7"><title>36 Milestone Rd #12 — $199,000 — Jun 2025</title></circle>
-          <circle cx="438" cy="102" r="7"><title>39 Milestone #21 — $215,000 — Jun 2023</title></circle>
-        </g>
-
-        <g fill="var(--off)" fill-opacity="0.8">
-          <circle cx="192" cy="152" r="7"><title>17903 US-50 — $75,000 — Sep 2024</title></circle>
-          <circle cx="197" cy="152" r="7"><title>17903 US-50 #27 — $78,000 — Sep 2024</title></circle>
-          <circle cx="381" cy="152" r="7"><title>17783 US-50 #36 — $182,500 — Oct 2025</title></circle>
-          <circle cx="403" cy="152" r="7"><title>17869 US-50 #31 — $195,000 — Nov 2024</title></circle>
-          <circle cx="588" cy="152" r="7"><title>39 Milestone Rd #11 — $300,000 — Jul 2024</title></circle>
-        </g>
-
-        <line x1="60" y1="188" x2="940" y2="188" stroke="var(--line)" stroke-width="1"></line>
-        <g font-family="ui-monospace, Menlo, monospace" font-size="11.5" fill="var(--faint)" text-anchor="middle">
-          <text x="60" y="208">$0</text>
-          <text x="236" y="208">$100K</text>
-          <text x="412" y="208">$200K</text>
-          <text x="588" y="208">$300K</text>
-          <text x="764" y="208">$400K</text>
-          <text x="940" y="208">$500K</text>
-        </g>
-      </svg>
-    </div>
-    <div class="legend">
-      <span class="key"><span class="swatch" style="background: var(--river)"></span> Riverfront &mdash; listing states the cabin sits on the river</span>
-      <span class="key"><span class="swatch" style="background: var(--view)"></span> River view &mdash; a view of, or within earshot of, the river</span>
-      <span class="key"><span class="swatch" style="background: var(--off)"></span> Off river &mdash; across the highway, or forest and peak views only</span>
-    </div>
-  </section>
-
-  <section>
-    <h2>What the spread says</h2>
-    <div class="findings">
-      <div class="finding">
-        <span class="lab">Median, all 25 sales</span>
-        <span class="val">$213,000</span>
-        <span class="sub">Range $75,000 &ndash; $480,000</span>
-      </div>
-      <div class="finding">
-        <span class="lab">Riverfront</span>
-        <span class="val">$294<span style="font-size:15px"> /sq ft</span></span>
-        <span class="sub">14 sales &middot; median price $257,500</span>
-      </div>
-      <div class="finding">
-        <span class="lab">River view</span>
-        <span class="val">$267<span style="font-size:15px"> /sq ft</span></span>
-        <span class="sub">6 sales &middot; median price $182,500</span>
-      </div>
-      <div class="finding">
-        <span class="lab">Off river</span>
-        <span class="val">$140<span style="font-size:15px"> /sq ft</span></span>
-        <span class="sub">5 sales &middot; median price $182,500</span>
-      </div>
-    </div>
-    <ul class="prose">
-      <li><strong>Access to the water is the line, not frontage on it.</strong> Cabins on the river and cabins merely overlooking it trade within about 10% of each other per square foot &mdash; $294 against $267. Cabins set back from the water trade at roughly half that, $140. The off-river group is only five sales, so treat the exact figure loosely, but the gap is wide enough to be real.</li>
-      <li><strong>The top of the market is riverfront almost without exception.</strong> Six of the seven sales above $265,000 sit on the river. The lone exception, 39 Milestone Rd #11 at $300,000, is the largest cabin in the set at 1,440 sq ft.</li>
-      <li><strong>Small cabins carry the highest ratios.</strong> The four highest prices per square foot &mdash; $477, $422, $403, $382 &mdash; are all under 1,260 sq ft, three of them under 630. Below about 700 sq ft the permit and the setting dominate the price and the building barely registers.</li>
-      <li><strong>Size does not reliably buy anything.</strong> 17783 US-50 #36 is 1,398 sq ft and sold for $182,500; 15050 36 Mile Stone #5 is 628 sq ft and sold for $265,000. Position and tract explain far more of the spread than square footage.</li>
-      <li><strong>Everything currently listed has been cut.</strong> All four active cabins have taken reductions of $17,000 to $40,000, and three have sat 38 to 85 days &mdash; consistent with an all-cash buyer pool.</li>
-    </ul>
-  </section>
-
-  <section>
     <h2>Recorded sales</h2>
-    <p class="note">25 Forest Service permit cabins, most recent first. <span class="sorthint">Click any column heading to sort.</span> Addresses link to Google Maps; the last column links to the Redfin record.</p>
+    <p class="note">25 Forest Service permit cabins, most recent first. <span class="sorthint">Click any column heading to sort, and narrow the set with the filters &mdash; the averages at the bottom follow whatever is showing.</span> Addresses link to Google Maps; the last column links to the Redfin record.</p>
+    <div class="filterbar" data-controls="beds,baths,position,year" data-noun="sales"></div>
     <div class="tablebox">
-      <table>
+      <table data-filterable="true">
         <thead>
           <tr>
             <th class="addr">Address</th>
@@ -537,8 +476,9 @@
   <section>
     <h2>On the market now</h2>
     <p class="note">Asking prices, not sales. Every one has taken a reduction from its original list. <span class="sorthint">Click any column heading to sort.</span></p>
+    <div class="filterbar" data-controls="beds,baths,position" data-noun="listings"></div>
     <div class="tablebox">
-      <table>
+      <table data-filterable="true">
         <thead>
           <tr>
             <th class="addr">Address</th>
@@ -604,31 +544,50 @@
 
 <script>
 (function () {
+  "use strict";
+
   var POSITION_RANK = { "riverfront": 3, "river view": 2, "off river": 1 };
 
-  function sortValue(cell, kind) {
-    var text = cell.textContent.trim();
+  // ---- reading values out of a cell ------------------------------------
 
+  function beds(cell) {
+    var n = parseFloat(cell.textContent.trim().split("/")[0]);
+    return isNaN(n) ? null : n;
+  }
+
+  function baths(cell) {
+    var n = parseFloat(cell.textContent.trim().split("/")[1]);
+    return isNaN(n) ? null : n;
+  }
+
+  function year(cell) {
+    var m = cell.textContent.match(/\b(19|20)\d{2}\b/);
+    return m ? m[0] : null;
+  }
+
+  function number(cell) {
+    var n = parseFloat(cell.textContent.replace(/[^0-9.\-]/g, ""));
+    return isNaN(n) ? null : n;
+  }
+
+  function sortValue(cell, kind) {
     if (kind === "date") {
-      var t = Date.parse(text);
+      var t = Date.parse(cell.textContent.trim());
       return isNaN(t) ? -Infinity : t;
     }
     if (kind === "position") {
-      var rank = POSITION_RANK[text.toLowerCase()];
-      return rank === undefined ? 0 : rank;
+      return POSITION_RANK[cell.textContent.trim().toLowerCase()] || 0;
     }
     if (kind === "bedbath") {
-      var parts = text.split("/");
-      var beds = parseFloat(parts[0]);
-      var baths = parseFloat(parts[1]);
-      if (isNaN(beds)) return -1;
-      return beds + (isNaN(baths) ? 0 : baths / 10);
+      var b = beds(cell);
+      if (b === null) return -1;
+      return b + (baths(cell) || 0) / 10;
     }
     if (kind === "number") {
-      var n = parseFloat(text.replace(/[^0-9.\-]/g, ""));
-      return isNaN(n) ? -Infinity : n;
+      var n = number(cell);
+      return n === null ? -Infinity : n;
     }
-    return text.toLowerCase();
+    return cell.textContent.trim().toLowerCase();
   }
 
   function columnKind(th) {
@@ -640,9 +599,208 @@
     return "text";
   }
 
-  Array.prototype.forEach.call(document.querySelectorAll("table"), function (table) {
+  // ---- formatting ------------------------------------------------------
+
+  function withCommas(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+
+  function format(value, isCurrency) {
+    var rounded = Math.round(value);
+    return (isCurrency ? "$" : "") + withCommas(rounded);
+  }
+
+  function average(values) {
+    var sum = values.reduce(function (a, b) { return a + b; }, 0);
+    return sum / values.length;
+  }
+
+  function median(values) {
+    var sorted = values.slice().sort(function (a, b) { return a - b; });
+    var mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  }
+
+  // ---- one table -------------------------------------------------------
+
+  function setUpTable(table, filterbar) {
     var tbody = table.tBodies[0];
     var headers = Array.prototype.slice.call(table.tHead.rows[0].cells);
+    var allRows = Array.prototype.slice.call(tbody.rows);
+    var columnCount = headers.length;
+
+    var column = {};
+    headers.forEach(function (th, index) {
+      var label = th.textContent.trim().toLowerCase();
+      if (label.indexOf("bd") !== -1) column.bedbath = index;
+      if (label === "position") column.position = index;
+      if (label.indexOf("date") !== -1) column.date = index;
+    });
+
+    var numericColumns = headers
+      .map(function (th, index) {
+        return { index: index, kind: columnKind(th), text: th.textContent.trim() };
+      })
+      .filter(function (col) { return col.kind === "number"; })
+      .map(function (col) {
+        var sample = allRows.length ? allRows[0].cells[col.index].textContent.trim() : "";
+        col.isCurrency = sample.charAt(0) === "$";
+        return col;
+      });
+
+    // -- summary rows --
+
+    var tfoot = document.createElement("tfoot");
+    var averageRow = document.createElement("tr");
+    var medianRow = document.createElement("tr");
+    var averageCells = [];
+    var medianCells = [];
+
+    [[averageRow, averageCells], [medianRow, medianCells]].forEach(function (pair) {
+      for (var i = 0; i < columnCount; i++) {
+        var td = document.createElement("td");
+        if (headers[i].classList.contains("num")) td.className = "num";
+        pair[0].appendChild(td);
+        pair[1].push(td);
+      }
+    });
+    averageCells[0].className = "statlabel";
+    medianCells[0].className = "statlabel";
+    tfoot.appendChild(averageRow);
+    tfoot.appendChild(medianRow);
+    table.appendChild(tfoot);
+
+    var emptyMessage = document.createElement("p");
+    emptyMessage.className = "empty-msg";
+    emptyMessage.hidden = true;
+    emptyMessage.textContent = "No cabins match these filters.";
+    table.parentNode.appendChild(emptyMessage);
+
+    // -- filters --
+
+    var noun = filterbar ? (filterbar.getAttribute("data-noun") || "rows") : "rows";
+    var selects = [];
+    var countLabel = null;
+    var resetButton = null;
+
+    function uniqueValues(readValue) {
+      var seen = [];
+      allRows.forEach(function (row) {
+        var value = readValue(row);
+        if (value !== null && value !== "" && seen.indexOf(value) === -1) seen.push(value);
+      });
+      return seen;
+    }
+
+    function addFilter(name, labelText, readValue, optionLabel, sorter) {
+      var values = uniqueValues(readValue).sort(sorter);
+      if (values.length < 2) return;
+
+      var wrapper = document.createElement("div");
+      wrapper.className = "filter";
+
+      var id = "filter-" + name + "-" + Math.random().toString(36).slice(2, 7);
+      var label = document.createElement("label");
+      label.setAttribute("for", id);
+      label.textContent = labelText;
+
+      var select = document.createElement("select");
+      select.id = id;
+      select.appendChild(new Option("Any", ""));
+      values.forEach(function (value) {
+        select.appendChild(new Option(optionLabel(value), String(value)));
+      });
+      select.addEventListener("change", apply);
+
+      select.__read = readValue;
+      selects.push(select);
+
+      wrapper.appendChild(label);
+      wrapper.appendChild(select);
+      filterbar.appendChild(wrapper);
+    }
+
+    if (filterbar) {
+      var wanted = (filterbar.getAttribute("data-controls") || "").split(",");
+      var numericSort = function (a, b) { return a - b; };
+
+      if (wanted.indexOf("beds") !== -1 && column.bedbath !== undefined) {
+        addFilter("beds", "Beds", function (row) { return beds(row.cells[column.bedbath]); },
+          function (v) { return v + (v === 1 ? " bed" : " beds"); }, numericSort);
+      }
+      if (wanted.indexOf("baths") !== -1 && column.bedbath !== undefined) {
+        addFilter("baths", "Baths", function (row) { return baths(row.cells[column.bedbath]); },
+          function (v) { return v + (v === 1 ? " bath" : " baths"); }, numericSort);
+      }
+      if (wanted.indexOf("position") !== -1 && column.position !== undefined) {
+        addFilter("position", "Position", function (row) { return row.cells[column.position].textContent.trim(); },
+          function (v) { return v; },
+          function (a, b) { return (POSITION_RANK[b.toLowerCase()] || 0) - (POSITION_RANK[a.toLowerCase()] || 0); });
+      }
+      if (wanted.indexOf("year") !== -1 && column.date !== undefined) {
+        addFilter("year", "Year", function (row) { return year(row.cells[column.date]); },
+          function (v) { return v; }, function (a, b) { return b - a; });
+      }
+
+      var tail = document.createElement("div");
+      tail.className = "filtercount";
+      countLabel = document.createElement("span");
+      resetButton = document.createElement("button");
+      resetButton.type = "button";
+      resetButton.className = "resetbtn";
+      resetButton.textContent = "Clear filters";
+      resetButton.hidden = true;
+      resetButton.addEventListener("click", function () {
+        selects.forEach(function (select) { select.value = ""; });
+        apply();
+      });
+      tail.appendChild(countLabel);
+      tail.appendChild(resetButton);
+      filterbar.appendChild(tail);
+    }
+
+    function apply() {
+      var visible = [];
+      var anyFilterSet = selects.some(function (select) { return select.value !== ""; });
+
+      allRows.forEach(function (row) {
+        var matches = selects.every(function (select) {
+          if (!select.value) return true;
+          var value = select.__read(row);
+          return value !== null && String(value) === select.value;
+        });
+        row.style.display = matches ? "" : "none";
+        if (matches) visible.push(row);
+      });
+
+      if (countLabel) {
+        countLabel.textContent = visible.length === allRows.length
+          ? allRows.length + " " + noun
+          : visible.length + " of " + allRows.length + " " + noun;
+      }
+      if (resetButton) resetButton.hidden = !anyFilterSet;
+      emptyMessage.hidden = visible.length > 0;
+
+      numericColumns.forEach(function (col) {
+        var values = visible
+          .map(function (row) { return number(row.cells[col.index]); })
+          .filter(function (n) { return n !== null; });
+
+        if (!values.length) {
+          averageCells[col.index].textContent = "";
+          medianCells[col.index].textContent = "";
+          return;
+        }
+        averageCells[col.index].textContent = format(average(values), col.isCurrency);
+        medianCells[col.index].textContent = format(median(values), col.isCurrency);
+      });
+
+      averageCells[0].textContent = visible.length ? "Average of " + visible.length : "Average";
+      medianCells[0].textContent = visible.length ? "Median of " + visible.length : "Median";
+      tfoot.style.display = visible.length ? "" : "none";
+    }
+
+    // -- sorting --
 
     headers.forEach(function (th, index) {
       if (th.classList.contains("nosort")) return;
@@ -666,17 +824,23 @@
         headers.forEach(function (other) { other.removeAttribute("aria-sort"); });
         th.setAttribute("aria-sort", ascending ? "ascending" : "descending");
 
-        var rows = Array.prototype.slice.call(tbody.rows);
-        rows.sort(function (a, b) {
+        allRows.sort(function (a, b) {
           var x = sortValue(a.cells[index], kind);
           var y = sortValue(b.cells[index], kind);
           if (x < y) return ascending ? -1 : 1;
           if (x > y) return ascending ? 1 : -1;
           return 0;
         });
-        rows.forEach(function (row) { tbody.appendChild(row); });
+        allRows.forEach(function (row) { tbody.appendChild(row); });
       });
     });
+
+    apply();
+  }
+
+  var filterbars = Array.prototype.slice.call(document.querySelectorAll(".filterbar"));
+  Array.prototype.forEach.call(document.querySelectorAll("table"), function (table, i) {
+    setUpTable(table, filterbars[i] || null);
   });
 })();
 </script>
