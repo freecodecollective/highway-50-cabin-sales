@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Highway 50 Cabin Sales</title>
+<meta name="description" content="Recorded sales of U.S. Forest Service permit cabins along the South Fork of the American River, from Pollock Pines to Twin Bridges.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛖</text></svg>">
+<style>
+  :root {
+    --paper:   #E9EDE8;
+    --card:    #F8FAF6;
+    --ink:     #16201C;
+    --muted:   #5C6B62;
+    --faint:   #7C8B82;
+    --line:    #C6D1C8;
+    --hair:    #D8E0D8;
+    --river:   #266875;
+    --river-w: #BFDCE1;
+    --view:    #55755C;
+    --view-w:  #D3E0D2;
+    --off:     #86795F;
+    --off-w:   #E2DCCC;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper:   #0E1412;
+      --card:    #171F1B;
+      --ink:     #E0E8E2;
+      --muted:   #96A59B;
+      --faint:   #77877D;
+      --line:    #2A3631;
+      --hair:    #222D28;
+      --river:   #7FBECB;
+      --river-w: #1B3B42;
+      --view:    #9DBEA1;
+      --view-w:  #24352A;
+      --off:     #C3B795;
+      --off-w:   #34301F;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper:   #0E1412;
+    --card:    #171F1B;
+    --ink:     #E0E8E2;
+    --muted:   #96A59B;
+    --faint:   #77877D;
+    --line:    #2A3631;
+    --hair:    #222D28;
+    --river:   #7FBECB;
+    --river-w: #1B3B42;
+    --view:    #9DBEA1;
+    --view-w:  #24352A;
+    --off:     #C3B795;
+    --off-w:   #34301F;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    margin: 0;
+    padding: 44px 20px 96px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 46px;
+  }
+
+  .masthead { display: flex; flex-direction: column; gap: 10px; }
+  .eyebrow {
+    font-size: 11.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--faint);
+    font-weight: 600;
+  }
+  h1 {
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-weight: 400;
+    font-size: clamp(30px, 5vw, 44px);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .standfirst {
+    color: var(--muted);
+    max-width: 66ch;
+    font-size: 16.5px;
+    margin: 0;
+  }
+
+  section { display: flex; flex-direction: column; gap: 16px; }
+  h2 {
+    font-family: Georgia, "Iowan Old Style", serif;
+    font-weight: 400;
+    font-size: 25px;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .note { color: var(--muted); font-size: 14.5px; margin: 0; max-width: 74ch; }
+  .sorthint { color: var(--faint); }
+
+  .chartbox {
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 18px 14px 10px;
+    overflow-x: auto;
+  }
+  .chartbox svg { display: block; min-width: 620px; width: 100%; height: auto; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); }
+  .key { display: inline-flex; align-items: center; gap: 7px; }
+  .swatch { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+
+  .tablebox { overflow-x: auto; border: 1px solid var(--line); background: var(--card); }
+  table { border-collapse: collapse; width: 100%; min-width: 790px; font-size: 14.5px; }
+  thead th {
+    text-align: left;
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--faint);
+    font-weight: 600;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  thead th.nosort { padding: 13px 14px; }
+  thead th button {
+    all: unset;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+    padding: 13px 14px;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    box-sizing: border-box;
+  }
+  thead th.num button { justify-content: flex-end; }
+  thead th button:hover { color: var(--river); background: var(--hair); }
+  thead th button::after { content: "\2195"; font-size: 10px; opacity: 0.35; letter-spacing: 0; }
+  thead th[aria-sort] button { color: var(--river); }
+  thead th[aria-sort="ascending"] button::after { content: "\2191"; opacity: 1; }
+  thead th[aria-sort="descending"] button::after { content: "\2193"; opacity: 1; }
+
+  tbody td { padding: 11px 14px; border-bottom: 1px solid var(--hair); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--hair); }
+  .num {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .addr { min-width: 248px; }
+  .addr a { color: var(--ink); text-decoration-color: var(--line); text-underline-offset: 2px; }
+  .addr a:hover { text-decoration-color: var(--river); }
+  .price { font-weight: 600; }
+  .rf a { color: var(--river); text-decoration: none; font-size: 13px; white-space: nowrap; }
+  .rf a:hover { text-decoration: underline; }
+
+  .chip {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    padding: 3px 9px;
+    border-radius: 2px;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+  .chip.riverfront { background: var(--river-w); color: var(--river); }
+  .chip.view       { background: var(--view-w);  color: var(--view); }
+  .chip.off        { background: var(--off-w);   color: var(--off); }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  a:focus-visible, thead th button:focus-visible {
+    outline: 2px solid var(--river);
+    outline-offset: -2px;
+  }
+
+  .findings {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(228px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .finding { background: var(--card); padding: 18px 20px; display: flex; flex-direction: column; gap: 5px; }
+  .finding .val {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 26px;
+    font-variant-numeric: tabular-nums;
+    color: var(--river);
+  }
+  .finding .lab { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
+  .finding .sub { font-size: 13.5px; color: var(--muted); }
+
+  ul.prose { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; color: var(--muted); font-size: 15px; max-width: 74ch; }
+  ul.prose strong { color: var(--ink); font-weight: 600; }
+  footer { color: var(--faint); font-size: 13px; border-top: 1px solid var(--line); padding-top: 18px; max-width: 74ch; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="eyebrow">El Dorado National Forest &middot; South Fork American River</div>
+    <h1>Highway 50 Cabin Sales</h1>
+    <p class="standfirst">Recorded sales and current listings of U.S. Forest Service recreation-residence cabins in the permit tracts strung along Highway 50, from Pollock Pines up through Kyburz to Twin Bridges. These are leased-land cabins: the structure conveys by bill of sale, the ground stays with the Forest Service.</p>
+  </header>
+
+  <section>
+    <h2>Where the sales land</h2>
+    <p class="note">Every recorded sale below, plotted by price and grouped by the cabin's position relative to the river as described in its own listing copy.</p>
+    <div class="chartbox">
+      <svg viewBox="0 0 1000 226" role="img" aria-label="Strip plot of 25 closed Forest Service cabin sales by price, grouped by position relative to the river. Riverfront sales span $95,000 to $480,000; river-view sales span $138,500 to $215,000; off-river sales span $75,000 to $300,000.">
+        <g stroke="var(--hair)" stroke-width="1">
+          <line x1="60" y1="18" x2="60" y2="188"></line>
+          <line x1="236" y1="18" x2="236" y2="188"></line>
+          <line x1="412" y1="18" x2="412" y2="188"></line>
+          <line x1="588" y1="18" x2="588" y2="188"></line>
+          <line x1="764" y1="18" x2="764" y2="188"></line>
+          <line x1="940" y1="18" x2="940" y2="188"></line>
+        </g>
+
+        <g font-family="system-ui, sans-serif" font-size="11" fill="var(--faint)" font-weight="600" letter-spacing="0.08em">
+          <text x="6" y="56">RIVERFRONT</text>
+          <text x="6" y="106">RIVER VIEW</text>
+          <text x="6" y="156">OFF RIVER</text>
+        </g>
+
+        <g fill="var(--river)" fill-opacity="0.8">
+          <circle cx="227" cy="52" r="7"><title>34 Milestone Tract Cabin 2 — $95,000 — Sep 2025</title></circle>
+          <circle cx="375" cy="52" r="7"><title>15132 Milestone Rd #14 — $179,000 — May 2025</title></circle>
+          <circle cx="390" cy="52" r="7"><title>6106 41 Mile Stone Rd #6 — $187,500 — Sep 2025</title></circle>
+          <circle cx="435" cy="52" r="7"><title>39 Milestone #42 — $213,000 — Sep 2023</title></circle>
+          <circle cx="456" cy="52" r="7"><title>13868 33 Mile Stone Ln #9 — $225,000 — Sep 2017</title></circle>
+          <circle cx="463" cy="52" r="7"><title>14800 35 Mile Stone Rd #6 — $229,000 — Aug 2023</title></circle>
+          <circle cx="500" cy="52" r="7"><title>34 Milestone Rd #23 — $250,000 — Nov 2025</title></circle>
+          <circle cx="526" cy="52" r="7"><title>15050 36 Mile Stone Rd #5 — $265,000 — Oct 2022</title></circle>
+          <circle cx="530" cy="52" r="7"><title>13816 33 Mile Stone Ln #2 — $267,000 — Jun 2019</title></circle>
+          <circle cx="575" cy="52" r="7"><title>12 Riverside #12 — $292,500 — Nov 2024</title></circle>
+          <circle cx="623" cy="52" r="7"><title>13878 Riverside Dr — $320,000 — Jun 2022</title></circle>
+          <circle cx="676" cy="52" r="7"><title>18 33 Mile Stone Ln — $350,000 — Jun 2026</title></circle>
+          <circle cx="773" cy="52" r="7"><title>15048 36 Mile Stone Rd #8 — $405,000 — Jun 2022</title></circle>
+          <circle cx="905" cy="52" r="7"><title>13884 Riverside Dr #13 — $480,000 — Aug 2025</title></circle>
+        </g>
+
+        <g fill="var(--view)" fill-opacity="0.8">
+          <circle cx="304" cy="102" r="7"><title>15209 36 Mile Stone Rd #24 — $138,500 — Oct 2023</title></circle>
+          <circle cx="368" cy="102" r="7"><title>38 Sayles Flat — $175,000 — Aug 2026</title></circle>
+          <circle cx="377" cy="102" r="7"><title>36 Milestone Ln #13 — $180,000 — Jul 2026</title></circle>
+          <circle cx="386" cy="102" r="7"><title>29 39 Mile Stone — $185,000 — Aug 2024</title></circle>
+          <circle cx="410" cy="102" r="7"><title>36 Milestone Rd #12 — $199,000 — Jun 2025</title></circle>
+          <circle cx="438" cy="102" r="7"><title>39 Milestone #21 — $215,000 — Jun 2023</title></circle>
+        </g>
+
+        <g fill="var(--off)" fill-opacity="0.8">
+          <circle cx="192" cy="152" r="7"><title>17903 US-50 — $75,000 — Sep 2024</title></circle>
+          <circle cx="197" cy="152" r="7"><title>17903 US-50 #27 — $78,000 — Sep 2024</title></circle>
+          <circle cx="381" cy="152" r="7"><title>17783 US-50 #36 — $182,500 — Oct 2025</title></circle>
+          <circle cx="403" cy="152" r="7"><title>17869 US-50 #31 — $195,000 — Nov 2024</title></circle>
+          <circle cx="588" cy="152" r="7"><title>39 Milestone Rd #11 — $300,000 — Jul 2024</title></circle>
+        </g>
+
+        <line x1="60" y1="188" x2="940" y2="188" stroke="var(--line)" stroke-width="1"></line>
+        <g font-family="ui-monospace, Menlo, monospace" font-size="11.5" fill="var(--faint)" text-anchor="middle">
+          <text x="60" y="208">$0</text>
+          <text x="236" y="208">$100K</text>
+          <text x="412" y="208">$200K</text>
+          <text x="588" y="208">$300K</text>
+          <text x="764" y="208">$400K</text>
+          <text x="940" y="208">$500K</text>
+        </g>
+      </svg>
+    </div>
+    <div class="legend">
+      <span class="key"><span class="swatch" style="background: var(--river)"></span> Riverfront &mdash; listing states the cabin sits on the river</span>
+      <span class="key"><span class="swatch" style="background: var(--view)"></span> River view &mdash; a view of, or within earshot of, the river</span>
+      <span class="key"><span class="swatch" style="background: var(--off)"></span> Off river &mdash; across the highway, or forest and peak views only</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>What the spread says</h2>
+    <div class="findings">
+      <div class="finding">
+        <span class="lab">Median, all 25 sales</span>
+        <span class="val">$213,000</span>
+        <span class="sub">Range $75,000 &ndash; $480,000</span>
+      </div>
+      <div class="finding">
+        <span class="lab">Riverfront</span>
+        <span class="val">$294<span style="font-size:15px"> /sq ft</span></span>
+        <span class="sub">14 sales &middot; median price $257,500</span>
+      </div>
+      <div class="finding">
+        <span class="lab">River view</span>
+        <span class="val">$267<span style="font-size:15px"> /sq ft</span></span>
+        <span class="sub">6 sales &middot; median price $182,500</span>
+      </div>
+      <div class="finding">
+        <span class="lab">Off river</span>
+        <span class="val">$140<span style="font-size:15px"> /sq ft</span></span>
+        <span class="sub">5 sales &middot; median price $182,500</span>
+      </div>
+    </div>
+    <ul class="prose">
+      <li><strong>Access to the water is the line, not frontage on it.</strong> Cabins on the river and cabins merely overlooking it trade within about 10% of each other per square foot &mdash; $294 against $267. Cabins set back from the water trade at roughly half that, $140. The off-river group is only five sales, so treat the exact figure loosely, but the gap is wide enough to be real.</li>
+      <li><strong>The top of the market is riverfront almost without exception.</strong> Six of the seven sales above $265,000 sit on the river. The lone exception, 39 Milestone Rd #11 at $300,000, is the largest cabin in the set at 1,440 sq ft.</li>
+      <li><strong>Small cabins carry the highest ratios.</strong> The four highest prices per square foot &mdash; $477, $422, $403, $382 &mdash; are all under 1,260 sq ft, three of them under 630. Below about 700 sq ft the permit and the setting dominate the price and the building barely registers.</li>
+      <li><strong>Size does not reliably buy anything.</strong> 17783 US-50 #36 is 1,398 sq ft and sold for $182,500; 15050 36 Mile Stone #5 is 628 sq ft and sold for $265,000. Position and tract explain far more of the spread than square footage.</li>
+      <li><strong>Everything currently listed has been cut.</strong> All four active cabins have taken reductions of $17,000 to $40,000, and three have sat 38 to 85 days &mdash; consistent with an all-cash buyer pool.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Recorded sales</h2>
+    <p class="note">25 Forest Service permit cabins, most recent first. <span class="sorthint">Click any column heading to sort.</span> Addresses link to Google Maps; the last column links to the Redfin record.</p>
+    <div class="tablebox">
+      <table>
+        <thead>
+          <tr>
+            <th class="addr">Address</th>
+            <th>Bd / Ba</th>
+            <th class="num">Sq ft</th>
+            <th>Position</th>
+            <th>Sale date</th>
+            <th class="num">Price</th>
+            <th class="num">$/sq ft</th>
+            <th class="nosort"><span class="visually-hidden">Link</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=38+Sayles+Flat,+Twin+Bridges,+CA+95735">38 Sayles Flat, Twin Bridges</a></td>
+            <td>3 / 1</td><td class="num">630</td>
+            <td><span class="chip view">River view</span></td>
+            <td>Aug 7, 2026</td><td class="num price">$175,000</td><td class="num">$278</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Twin-Bridges/38-Sayles-FLT-95735/home/197242380">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=36+Mile+Stone+Rd,+Kyburz,+CA+95720">36 Milestone Ln #13, Kyburz</a></td>
+            <td>4 / 2</td><td class="num">1,274</td>
+            <td><span class="chip view">River view</span></td>
+            <td>Jul 17, 2026</td><td class="num price">$180,000</td><td class="num">$141</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Kyburz/36-Mile-Stone-95720/unit-13/home/202155207">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=33+Mile+Stone+Ln,+Kyburz,+CA+95720">18 33 Mile Stone Ln, Kyburz</a></td>
+            <td>3 / 1</td><td class="num">1,105</td>
+            <td><span class="chip riverfront">Riverfront</span></td>
+            <td>Jun 16, 2026</td><td class="num price">$350,000</td><td class="num">$317</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Kyburz/33-Mile-Stone-Ln-95720/home/191957349">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=34+Mile+Stone+Rd,+Kyburz,+CA+95720">34 Milestone Rd #23, Kyburz</a></td>
+            <td>3 / 1</td><td class="num">776</td>
+            <td><span class="chip riverfront">Riverfront</span></td>
+            <td>Nov 21, 2025</td><td class="num price">$250,000</td><td class="num">$322</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Unknown/34-Milestone-Tract-95720/unit-23/home/197242381">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=17783+US-50,+Kyburz,+CA+95720">17783 US-50 #36, Kyburz</a></td>
+            <td>3 / 1.5</td><td class="num">1,398</td>
+            <td><span class="chip off">Off river</span></td>
+            <td>Oct 17, 2025</td><td class="num price">$182,500</td><td class="num">$131</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Kyburz/17783-Highway-50-95720/unit-36/home/196915023">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=34+Mile+Stone+Rd,+Kyburz,+CA+95720">34 Milestone Tract Cabin 2, Kyburz</a></td>
+            <td>1 / 1</td><td class="num">516</td>
+            <td><span class="chip riverfront">Riverfront</span></td>
+            <td>Sep 24, 2025</td><td class="num price">$95,000</td><td class="num">$184</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Unknown/34-Milestone-Tract-95720/home/172950454">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=6106+41+Mile+Stone+Rd,+Kyburz,+CA+95720">6106 41 Mile Stone Rd #6, Kyburz</a></td>
+            <td>2 / 1</td><td class="num">930</td>
+            <td><span class="chip riverfront">Riverfront</span></td>
+            <td>Sep 17, 2025</td><td class="num price">$187,500</td><td class="num">$202</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Kyburz/6106-41-Mile-Stone-RD-95720/unit-6/home/196244417">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=13884+Riverside+Dr,+Kyburz,+CA+95720">13884 Riverside Dr #13, Kyburz</a></td>
+            <td>3 / 1.5</td><td class="num">1,256</td>
+            <td><span class="chip riverfront">Riverfront</span></td>
+            <td>Aug 15, 2025</td><td class="num price">$480,000</td><td class="num">$382</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Kyburz/13884-Riverside-95720/unit-13/home/195799808">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=36+Mile+Stone+Rd,+Kyburz,+CA+95720">36 Milestone Rd #12, Kyburz</a></td>
+            <td>1 / 1</td><td class="num">692</td>
+            <td><span class="chip view">River view</span></td>
+            <td>Jun 2025</td><td class="num price">$199,000</td><td class="num">$288</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Unknown/36-Mile-Stone-95720/unit-12/home/195799875">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=15132+Milestone+Rd,+Kyburz,+CA+95720">15132 Milestone Rd #14, Kyburz</a></td>
+            <td>2 / 1</td><td class="num">774</td>
+            <td><span class="chip riverfront">Riverfront</span></td>
+            <td>May 2025</td><td class="num price">$179,000</td><td class="num">$231</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Kyburz/15132-Milestone-RD-95720/unit-14/home/195349365">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=Riverside+Dr,+Kyburz,+CA+95720">12 Riverside #12, Kyburz</a></td>
+            <td>&mdash;</td><td class="num">1,080</td>
+            <td><span class="chip riverfront">Riverfront</span></td>
+            <td>Nov 2024</td><td class="num price">$292,500</td><td class="num">$271</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Unknown/12-Riverside-95720/unit-12/home/192138646">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=17869+US-50,+Kyburz,+CA+95720">17869 US-50 #31, Kyburz</a></td>
+            <td>1 / 1</td><td class="num">640</td>
+            <td><span class="chip off">Off river</span></td>
+            <td>Nov 2024</td><td class="num price">$195,000</td><td class="num">$305</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Kyburz/17869-Us-50-95720/unit-31/home/190799682">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=17903+US-50,+Kyburz,+CA+95720">17903 US-50 #27, Kyburz</a></td>
+            <td>1 / 1</td><td class="num">558</td>
+            <td><span class="chip off">Off river</span></td>
+            <td>Sep 2024</td><td class="num price">$78,000</td><td class="num">$140</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Kyburz/17903-Us-50-95720/unit-27/home/191611666">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=17903+US-50,+Kyburz,+CA+95720">17903 US-50, Kyburz</a></td>
+            <td>2 / 1</td><td class="num">558</td>
+            <td><span class="chip off">Off river</span></td>
+            <td>Sep 12, 2024</td><td class="num price">$75,000</td><td class="num">$134</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Kyburz/17903-Us-50-95720/home/191854732">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=39+Mile+Stone+Rd,+Kyburz,+CA+95720">29 39 Mile Stone, Kyburz</a></td>
+            <td>2 / 1</td><td class="num">1,151</td>
+            <td><span class="chip view">River view</span></td>
+            <td>Aug 30, 2024</td><td class="num price">$185,000</td><td class="num">$161</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Kyburz/29-39-Mile-Stone-95720/home/191067639">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=39+Mile+Stone+Rd,+Kyburz,+CA+95720">39 Milestone Rd #11, Kyburz</a></td>
+            <td>3 / 1</td><td class="num">1,440</td>
+            <td><span class="chip off">Off river</span></td>
+            <td>Jul 2024</td><td class="num price">$300,000</td><td class="num">$208</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Kyburz/39-Mile-Stone-95720/unit-11/home/191224229">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=15209+36+Mile+Stone+Rd,+Kyburz,+CA+95720">15209 36 Mile Stone Rd #24, Kyburz</a></td>
+            <td>1 / 1</td><td class="num">540</td>
+            <td><span class="chip view">River view</span></td>
+            <td>Oct 20, 2023</td><td class="num price">$138,500</td><td class="num">$256</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Kyburz/15209-36-Mile-Stone-95720/unit-24/home/175943052">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=39+Mile+Stone+Rd,+Kyburz,+CA+95720">39 Milestone #42, Kyburz</a></td>
+            <td>2 / 1</td><td class="num">528</td>
+            <td><span class="chip riverfront">Riverfront</span></td>
+            <td>Sep 27, 2023</td><td class="num price">$213,000</td><td class="num">$403</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Kyburz/39-Milestone-95720/unit-42/home/186232737">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=14800+35+Mile+Stone+Rd,+Kyburz,+CA+95720">14800 35 Mile Stone Rd #6, Kyburz</a></td>
+            <td>2 / 1</td><td class="num">984</td>
+            <td><span class="chip riverfront">Riverfront</span></td>
+            <td>Aug 1, 2023</td><td class="num price">$229,000</td><td class="num">$233</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Kyburz/14800-35-Mile-Stone-95720/unit-6/home/185976105">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=39+Mile+Stone+Rd,+Kyburz,+CA+95720">39 Milestone #21, Kyburz</a></td>
+            <td>1 / 1</td><td class="num">720</td>
+            <td><span class="chip view">River view</span></td>
+            <td>Jun 20, 2023</td><td class="num price">$215,000</td><td class="num">$299</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Kyburz/39-Mile-Stone-95720/home/180991803">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=15050+36+Mile+Stone+Rd,+Kyburz,+CA+95720">15050 36 Mile Stone Rd #5, Kyburz</a></td>
+            <td>1 / 1</td><td class="num">628</td>
+            <td><span class="chip riverfront">Riverfront</span></td>
+            <td>Oct 2022</td><td class="num price">$265,000</td><td class="num">$422</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Kyburz/15050-36-Mile-Stone-95720/unit-5/home/181715090">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=15048+36+Mile+Stone+Rd,+Kyburz,+CA+95720">15048 36 Mile Stone Rd #8, Kyburz</a></td>
+            <td>4 / 1.5</td><td class="num">1,894</td>
+            <td><span class="chip riverfront">Riverfront</span></td>
+            <td>Jun 20, 2022</td><td class="num price">$405,000</td><td class="num">$214</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Kyburz/15048-36-Mile-Stone-95720/unit-8/home/105522314">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=13878+Riverside+Dr,+Kyburz,+CA+95720">13878 Riverside Dr, Kyburz</a></td>
+            <td>3 / 1.5</td><td class="num">916</td>
+            <td><span class="chip riverfront">Riverfront</span></td>
+            <td>Jun 2022</td><td class="num price">$320,000</td><td class="num">$349</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Kyburz/13878-Riverside-95720/home/146008433">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=13816+33+Mile+Stone+Ln,+Kyburz,+CA+95720">13816 33 Mile Stone Ln #2, Kyburz</a></td>
+            <td>2 / 1</td><td class="num">560</td>
+            <td><span class="chip riverfront">Riverfront</span></td>
+            <td>Jun 11, 2019</td><td class="num price">$267,000</td><td class="num">$477</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Kyburz/13816-33-Mile-Stone-95720/unit-2/home/28472763">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=13868+33+Mile+Stone+Ln,+Kyburz,+CA+95720">13868 33 Mile Stone Ln #9, Kyburz</a></td>
+            <td>3 / 1.5</td><td class="num">1,174</td>
+            <td><span class="chip riverfront">Riverfront</span></td>
+            <td>Sep 2017</td><td class="num price">$225,000</td><td class="num">$192</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Kyburz/13868-33-Mile-Stone-95720/unit-9/home/113864237">Redfin</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>On the market now</h2>
+    <p class="note">Asking prices, not sales. Every one has taken a reduction from its original list. <span class="sorthint">Click any column heading to sort.</span></p>
+    <div class="tablebox">
+      <table>
+        <thead>
+          <tr>
+            <th class="addr">Address</th>
+            <th>Bd / Ba</th>
+            <th class="num">Sq ft</th>
+            <th>Position</th>
+            <th class="num">Asking</th>
+            <th class="num">Originally</th>
+            <th class="num">Days</th>
+            <th class="nosort"><span class="visually-hidden">Link</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=34+Mile+Stone+Rd,+Kyburz,+CA+95720">4 34 Milestone Trl, Kyburz</a></td>
+            <td>3 / 1</td><td class="num">932</td>
+            <td><span class="chip riverfront">Riverfront</span></td>
+            <td class="num price">$350,000</td><td class="num">$370,000</td><td class="num">33</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Kyburz/4-34-Mile-Stone-95720/home/203131141">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=12710+30+Milestone+Ln,+Pollock+Pines,+CA+95726">12710 30 Milestone Ln #4, Pollock Pines</a></td>
+            <td>4 / 2</td><td class="num">1,140</td>
+            <td><span class="chip riverfront">Riverfront</span></td>
+            <td class="num price">$285,000</td><td class="num">$325,000</td><td class="num">85</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Pollock-Pines/12710-30-Mile-Stone-LN-95726/unit-4/home/191448790">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=6139+41+Mile+Stone+Rd,+Kyburz,+CA+95720">6139 41 Mile Stone Rd #27, Kyburz</a></td>
+            <td>3 / 1</td><td class="num">790</td>
+            <td><span class="chip off">Off river</span></td>
+            <td class="num price">$215,000</td><td class="num">$250,000</td><td class="num">81</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Kyburz/6139-41-Mile-Stone-Tract-95720/unit-27/home/202033133">Redfin</a></td>
+          </tr>
+          <tr>
+            <td class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=39+Mile+Stone+Rd,+Kyburz,+CA+95720">24 39 Milestone Trl, Kyburz</a></td>
+            <td>2 / 1</td><td class="num">700</td>
+            <td><span class="chip view">River view</span></td>
+            <td class="num price">$178,000</td><td class="num">$195,000</td><td class="num">38</td>
+            <td class="rf"><a href="https://www.redfin.com/CA/Kyburz/24-39-Mile-Stone-95720/home/202633602">Redfin</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>How to read this</h2>
+    <ul class="prose">
+      <li><strong>These are not fee-simple sales.</strong> Each cabin sits on a Forest Service special-use permit. The 14800 35 Mile Stone listing spells out the mechanics: <em>&ldquo;Lease is $1,800/yr, cabin is purchased with a Bill of Sale, all cash.&rdquo;</em> Permit fees vary by tract and are not reflected in any price here, and conventional financing generally is not available.</li>
+      <li><strong>Position is classified from listing copy,</strong> not from parcel data. &ldquo;Riverfront&rdquo; means the listing states the cabin sits on the river; &ldquo;River view&rdquo; means it describes a view of, or the sound of, the river; &ldquo;Off river&rdquo; means the copy points elsewhere, or places the river across Highway 50.</li>
+      <li><strong>Sale dates show month only where Redfin carries no MLS day.</strong> Several records are marked &ldquo;Non-MLS Office&rdquo; on one side, and permit cabins trade off-market fairly often &mdash; the true transaction set is larger than what appears here.</li>
+      <li><strong>Two entries may be the same cabin.</strong> 12 Riverside #12 and 13878 Riverside Dr share a tract, a listing agent, and near-identical listing language, but Redfin files them as separate records under different APNs. If they are one cabin, it resold in November 2024 below its June 2022 price.</li>
+      <li><strong>Two more are duplicate records of a single sale.</strong> 13884 Riverside Dr appears on Redfin with and without &ldquo;#13&rdquo;; 39 Milestone #42 shows two sold rows in September 2023. Each is counted once here.</li>
+    </ul>
+  </section>
+
+  <footer>
+    Compiled August 16, 2026 from Redfin records for El Dorado County. Prices are as reported by MetroList / STARMLS and public records. Not an appraisal and not investment advice.
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var POSITION_RANK = { "riverfront": 3, "river view": 2, "off river": 1 };
+
+  function sortValue(cell, kind) {
+    var text = cell.textContent.trim();
+
+    if (kind === "date") {
+      var t = Date.parse(text);
+      return isNaN(t) ? -Infinity : t;
+    }
+    if (kind === "position") {
+      var rank = POSITION_RANK[text.toLowerCase()];
+      return rank === undefined ? 0 : rank;
+    }
+    if (kind === "bedbath") {
+      var parts = text.split("/");
+      var beds = parseFloat(parts[0]);
+      var baths = parseFloat(parts[1]);
+      if (isNaN(beds)) return -1;
+      return beds + (isNaN(baths) ? 0 : baths / 10);
+    }
+    if (kind === "number") {
+      var n = parseFloat(text.replace(/[^0-9.\-]/g, ""));
+      return isNaN(n) ? -Infinity : n;
+    }
+    return text.toLowerCase();
+  }
+
+  function columnKind(th) {
+    var label = th.textContent.trim().toLowerCase();
+    if (label.indexOf("date") !== -1) return "date";
+    if (label === "position") return "position";
+    if (label.indexOf("bd") !== -1) return "bedbath";
+    if (th.classList.contains("num")) return "number";
+    return "text";
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("table"), function (table) {
+    var tbody = table.tBodies[0];
+    var headers = Array.prototype.slice.call(table.tHead.rows[0].cells);
+
+    headers.forEach(function (th, index) {
+      if (th.classList.contains("nosort")) return;
+
+      var label = th.textContent.trim();
+      var kind = columnKind(th);
+      th.textContent = "";
+
+      var button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      th.appendChild(button);
+
+      button.addEventListener("click", function () {
+        // Text columns open ascending (A first). Everything else opens descending,
+        // so one click puts the biggest, newest, most-riverfront rows on top.
+        var ascending = th.hasAttribute("aria-sort")
+          ? th.getAttribute("aria-sort") !== "ascending"
+          : kind === "text";
+
+        headers.forEach(function (other) { other.removeAttribute("aria-sort"); });
+        th.setAttribute("aria-sort", ascending ? "ascending" : "descending");
+
+        var rows = Array.prototype.slice.call(tbody.rows);
+        rows.sort(function (a, b) {
+          var x = sortValue(a.cells[index], kind);
+          var y = sortValue(b.cells[index], kind);
+          if (x < y) return ascending ? -1 : 1;
+          if (x > y) return ascending ? 1 : -1;
+          return 0;
+        });
+        rows.forEach(function (row) { tbody.appendChild(row); });
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
